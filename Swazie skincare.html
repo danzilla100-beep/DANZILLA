@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swazie skincare | Botanical Beauty & Wardrobe</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@200..800&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        swazie: {
+                            sage: '#7D8C7C',
+                            cream: '#F9F7F2',
+                            gold: '#C5A059',
+                            dark: '#1A1C19',
+                            leaf: '#4A5D4B'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html { scroll-behavior: smooth; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .product-card { background: white; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); border: 1px solid transparent; }
+        .product-card:hover { border-color: #7D8C7C; transform: translateY(-4px); }
+        .btn-primary { background-color: #1A1C19; color: white; transition: all 0.3s ease; }
+        .btn-primary:hover { background-color: #4A5D4B; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+        .searching { animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        .animate-fade-in { animation: fadeIn 0.5s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-swazie-cream text-swazie-dark font-sans selection:bg-swazie-sage selection:text-white">
+
+    <!-- Premium Navigation Bar -->
+    <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-swazie-sage/10">
+        <nav class="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between gap-8">
+            <div class="cursor-pointer group" onclick="filterProducts('all')">
+                <h1 class="font-serif text-3xl tracking-tight group-hover:text-swazie-sage transition-colors">Swazie skincare</h1>
+            </div>
+
+            <div class="flex-1 max-w-xl relative group hidden md:block">
+                <input type="text" id="main-search" placeholder="Search 40+ treasures..." class="w-full bg-swazie-cream/50 border border-swazie-sage/20 rounded-full py-2.5 pl-12 pr-4 outline-none focus:border-swazie-sage focus:bg-white transition-all text-sm" onkeyup="handleSearch(this.value)">
+                <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-swazie-sage"></i>
+            </div>
+
+            <div class="flex items-center gap-4 lg:gap-8">
+                <div class="hidden sm:flex items-center gap-2 border-r border-swazie-sage/20 pr-4 lg:pr-8">
+                    <i data-lucide="globe" class="w-4 h-4 text-swazie-sage"></i>
+                    <select id="currency-selector" onchange="changeCurrency(this.value)" class="bg-transparent text-[11px] font-bold uppercase tracking-widest outline-none cursor-pointer hover:text-swazie-sage">
+                        <option value="USD">USD ($)</option>
+                        <option value="NGN">NGN (₦)</option>
+                        <option value="EUR">EUR (€)</option>
+                        <option value="GBP">GBP (£)</option>
+                    </select>
+                </div>
+                <button class="hover:text-swazie-sage transition-colors" onclick="toggleSidebar()"><i data-lucide="menu" class="w-6 h-6"></i></button>
+                <div class="relative cursor-pointer hover:text-swazie-sage transition-colors" onclick="toggleCart()">
+                    <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-swazie-gold text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full border-2 border-white">0</span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Sidebar -->
+    <div id="side-menu" class="fixed inset-y-0 left-0 w-80 bg-white z-[100] transform -translate-x-full transition-transform duration-500 ease-in-out shadow-2xl flex flex-col">
+        <div class="p-8 border-b border-swazie-cream flex justify-between items-center">
+            <h2 class="font-serif text-2xl">Collections</h2>
+            <button onclick="toggleSidebar()" class="text-swazie-sage hover:rotate-90 transition-transform"><i data-lucide="x" class="w-6 h-6"></i></button>
+        </div>
+        <div class="flex-1 p-8 space-y-8 overflow-y-auto">
+            <div class="space-y-4">
+                <p class="text-[10px] uppercase tracking-[0.2em] text-swazie-sage font-bold">Shop by Need</p>
+                <ul class="space-y-4 text-lg font-light">
+                    <li onclick="filterProducts('all'); toggleSidebar()" class="cursor-pointer hover:translate-x-2 transition-transform hover:text-swazie-sage">All Treasures</li>
+                    <li onclick="filterProducts('cosmetic'); toggleSidebar()" class="cursor-pointer hover:translate-x-2 transition-transform hover:text-swazie-sage">Botanical Skincare</li>
+                    <li onclick="filterProducts('clothing'); toggleSidebar()" class="cursor-pointer hover:translate-x-2 transition-transform hover:text-swazie-sage">Sustainably Made</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero -->
+    <section class="relative h-[50vh] flex items-center overflow-hidden">
+        <img src="https://images.unsplash.com/photo-1556228578-0d85b1a4d571?q=80&w=2000" class="absolute inset-0 w-full h-full object-cover" alt="Hero">
+        <div class="absolute inset-0 bg-swazie-dark/30"></div>
+        <div class="relative max-w-7xl mx-auto px-4 w-full text-white text-center">
+            <h2 class="font-serif text-5xl md:text-6xl mb-6 leading-tight">Expanded Collections</h2>
+            <p class="mb-8 opacity-90 max-w-lg mx-auto">Discover our 40 new essentials for your skin and wardrobe, curated for simplicity and grace.</p>
+            <button onclick="document.getElementById('catalog').scrollIntoView()" class="bg-white text-swazie-dark px-10 py-4 rounded-full text-sm font-bold hover:bg-swazie-sage hover:text-white transition-all uppercase tracking-widest shadow-lg">View Full Catalog</button>
+        </div>
+    </section>
+
+    <!-- Main Storefront -->
+    <main id="catalog" class="max-w-7xl mx-auto px-4 py-20">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-16">
+            <div>
+                <h2 class="font-serif text-3xl mb-2">The Full Curation</h2>
+                <p id="results-count" class="text-sm text-swazie-sage font-light italic">Loading treasures...</p>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="filterProducts('all')" class="category-btn px-6 py-2 rounded-full border border-swazie-sage/20 text-xs uppercase tracking-widest transition-all">All</button>
+                <button onclick="filterProducts('cosmetic')" class="category-btn px-6 py-2 rounded-full border border-swazie-sage/20 text-xs uppercase tracking-widest transition-all">Skincare</button>
+                <button onclick="filterProducts('clothing')" class="category-btn px-6 py-2 rounded-full border border-swazie-sage/20 text-xs uppercase tracking-widest transition-all">Wardrobe</button>
+            </div>
+        </div>
+
+        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12">
+            <!-- Dynamic Injection -->
+        </div>
+    </main>
+
+    <!-- Quick View Modal -->
+    <div id="quick-view" class="fixed inset-0 z-[120] hidden flex items-center justify-center p-4 sm:p-6">
+        <div class="absolute inset-0 bg-swazie-dark/60 backdrop-blur-sm" onclick="closeQuickView()"></div>
+        <div class="relative bg-white w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl shadow-2xl flex flex-col md:flex-row overflow-hidden">
+            <button onclick="closeQuickView()" class="absolute top-4 right-4 z-10 p-2 bg-white/80 rounded-full hover:bg-white transition-colors"><i data-lucide="x" class="w-5 h-5 text-swazie-dark"></i></button>
+            <div class="w-full md:w-1/2 h-80 md:h-auto bg-swazie-cream"><img id="qv-image" src="" class="w-full h-full object-cover"></div>
+            <div class="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center">
+                <p id="qv-category" class="text-[10px] uppercase tracking-[0.2em] text-swazie-sage font-bold mb-2"></p>
+                <h2 id="qv-name" class="font-serif text-3xl md:text-4xl mb-4 leading-tight"></h2>
+                <p id="qv-price" class="text-xl font-medium text-swazie-gold mb-6"></p>
+                <p id="qv-description" class="text-gray-500 font-light leading-relaxed mb-8"></p>
+                <div class="flex items-center gap-4 mb-8">
+                    <span class="text-xs uppercase tracking-widest font-bold">Qty</span>
+                    <div class="flex items-center border border-swazie-sage/20 rounded-full px-4 py-2">
+                        <button onclick="updateQVQuantity(-1)" class="hover:text-swazie-sage"><i data-lucide="minus" class="w-4 h-4"></i></button>
+                        <span id="qv-quantity" class="mx-6 text-sm font-medium w-4 text-center">1</span>
+                        <button onclick="updateQVQuantity(1)" class="hover:text-swazie-sage"><i data-lucide="plus" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+                <button id="qv-add-btn" class="w-full btn-primary py-4 rounded-full text-xs uppercase tracking-[0.2em] font-bold shadow-xl">Add to Bag</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shopping Bag -->
+    <div id="cart-sidebar" class="fixed inset-y-0 right-0 w-full sm:w-[400px] bg-white shadow-2xl transform translate-x-full transition-transform duration-500 z-[100] flex flex-col">
+        <div class="p-8 border-b flex justify-between items-center">
+            <h2 class="font-serif text-2xl">Your Bag</h2>
+            <button onclick="toggleCart()" class="text-swazie-sage"><i data-lucide="x" class="w-6 h-6"></i></button>
+        </div>
+        <div id="cart-items" class="flex-1 overflow-y-auto p-8 space-y-6"></div>
+        <div class="p-8 bg-swazie-cream">
+            <div class="flex justify-between text-lg mb-6 font-serif"><span>Estimated Total</span><span id="cart-total" class="font-bold">--</span></div>
+            <button onclick="handleCheckout()" class="w-full btn-primary py-4 rounded-full text-xs uppercase tracking-[0.2em] font-bold shadow-xl">Secure Checkout</button>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-10 right-10 bg-swazie-dark text-white px-8 py-4 rounded-full shadow-2xl translate-y-32 transition-transform duration-500 z-[110] flex items-center gap-4">
+        <i data-lucide="sparkles" class="w-4 h-4 text-swazie-gold"></i>
+        <span id="toast-message" class="text-xs uppercase tracking-widest font-medium">Added to collection</span>
+    </div>
+
+    <div id="overlay" onclick="closeAll()" class="fixed inset-0 bg-swazie-dark/40 backdrop-blur-sm z-[90] hidden opacity-0 transition-opacity duration-500"></div>
+
+    <script>
+        lucide.createIcons();
+
+        const currencies = {
+            USD: { symbol: '$', rate: 1 },
+            NGN: { symbol: '₦', rate: 1500 },
+            EUR: { symbol: '€', rate: 0.92 },
+            GBP: { symbol: '£', rate: 0.79 }
+        };
+
+        let currentCurrency = 'USD';
+        let qvQty = 1;
+        let activeQVItem = null;
+        let cart = [];
+        let currentFilter = 'all';
+
+        // Full inventory of 40 unique items with unique images
+        const products = [
+            // --- 20 SKINCARE ITEMS ---
+            { id: 1, name: "Night Elixir", category: "cosmetic", price: 15.00, image: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=500", description: "Rich botanical oils for overnight renewal." },
+            { id: 2, name: "Travel Face Cream", category: "cosmetic", price: 10.00, image: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=500", description: "Compact hydration for your journey." },
+            { id: 3, name: "Matte Lip Balm", category: "cosmetic", price: 5.00, image: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=500", description: "Shea butter base with natural tint." },
+            { id: 4, name: "Mini Cleansing Oil", category: "cosmetic", price: 5.00, image: "https://images.unsplash.com/photo-1608248597279-f99d160bfbc8?w=500", description: "Pure jojoba for gentle makeup removal." },
+            { id: 5, name: "Travel Sun Shield", category: "cosmetic", price: 10.00, image: "https://images.unsplash.com/photo-1556229167-739987895e6f?w=500", description: "Mineral protection for active days." },
+            { id: 6, name: "Rose Water Mist", category: "cosmetic", price: 10.00, image: "https://images.unsplash.com/photo-1552046122-03184de85e08?w=500", description: "Refreshing organic Bulgarian rose." },
+            { id: 7, name: "Clay Detox Mask", category: "cosmetic", price: 15.00, image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=500", description: "Bentonite clay for deep pore clearing." },
+            { id: 8, name: "Eye Repair Serum", category: "cosmetic", price: 15.00, image: "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=500", description: "Caffeine infused for bright eyes." },
+            { id: 9, name: "Glow Oil Serum", category: "cosmetic", price: 15.00, image: "https://images.unsplash.com/photo-1611080626919-7cf5a9dbab5b?w=500", description: "Vitamin C booster for radiance." },
+            { id: 10, name: "Herbal Toner", category: "cosmetic", price: 10.00, image: "https://images.unsplash.com/photo-1617897903246-719242758050?w=500", description: "Alcohol-free witch hazel blend." },
+            { id: 11, name: "Bamboo Face Scrub", category: "cosmetic", price: 10.00, image: "https://images.unsplash.com/photo-1619451334792-150fd785ee74?w=500", description: "Fine bamboo particles for exfoliation." },
+            { id: 12, name: "Sheet Mask Set", category: "cosmetic", price: 15.00, image: "https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=500", description: "Pack of 3 hydrating cellulose masks." },
+            { id: 13, name: "Hand Recovery Balm", category: "cosmetic", price: 5.00, image: "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=500", description: "Intense care for hardworking hands." },
+            { id: 14, name: "Aloe Vera Gel", category: "cosmetic", price: 5.00, image: "https://images.unsplash.com/photo-1564020339540-f656d9346173?w=500", description: "99% organic soothing aloe." },
+            { id: 15, name: "Daily Cleanser", category: "cosmetic", price: 10.00, image: "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=500", description: "Creamy soap-free wash." },
+            { id: 16, name: "Spot Treatment", category: "cosmetic", price: 5.00, image: "https://images.unsplash.com/photo-1591130901020-ef93616f7ad5?w=500", description: "Tea tree and willow bark." },
+            { id: 17, name: "Vitamin B Serum", category: "cosmetic", price: 15.00, image: "https://images.unsplash.com/photo-1620917670397-dc71bce6d158?w=500", description: "Niacinamide for smooth texture." },
+            { id: 18, name: "Night Cream Mini", category: "cosmetic", price: 5.00, image: "https://images.unsplash.com/photo-1573461160327-b450ce3d8e7f?w=500", description: "Overnight moisture boost." },
+            { id: 19, name: "Lip Scrub Pot", category: "cosmetic", price: 5.00, image: "https://images.unsplash.com/photo-1556228852-6d3d15b73d68?w=500", description: "Brown sugar and honey exfoliant." },
+            { id: 20, name: "Facial Massage Oil", category: "cosmetic", price: 15.00, image: "https://images.unsplash.com/photo-1540555700478-4be289fbecee?w=500", description: "Perfect slip for Gua Sha." },
+
+            // --- 20 WARDROBE ITEMS ---
+            { id: 21, name: "Canvas Tote", category: "clothing", price: 15.00, image: "https://images.unsplash.com/photo-1544816155-12df9643f363?w=500", description: "Eco-friendly market bag." },
+            { id: 22, name: "Organic Socks", category: "clothing", price: 10.00, image: "https://images.unsplash.com/photo-1582966772640-def60237d263?w=500", description: "Premium cotton breathable blend." },
+            { id: 23, name: "Linen Scrunchie", category: "clothing", price: 5.00, image: "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=500", description: "Soft on hair, sustainably made." },
+            { id: 24, name: "Silk Eye Mask", category: "clothing", price: 15.00, image: "https://images.unsplash.com/photo-1590210315325-460f99a896f6?w=500", description: "Luxury Mulberry silk for sleep." },
+            { id: 25, name: "Cotton Handkerchief", category: "clothing", price: 5.00, image: "https://images.unsplash.com/photo-1621685354964-b8b83526f63f?w=500", description: "Classic sustainable choice." },
+            { id: 26, name: "Ribbed Beanie", category: "clothing", price: 10.00, image: "https://images.unsplash.com/photo-1576871337622-98d48d1cf531?w=500", description: "Recycled wool mix." },
+            { id: 27, name: "Mesh Produce Bags", category: "clothing", price: 5.00, image: "https://images.unsplash.com/photo-1591085686350-798c0f9faa7f?w=500", description: "Set of 3 for plastic-free shopping." },
+            { id: 28, name: "Linen Apron", category: "clothing", price: 15.00, image: "https://images.unsplash.com/photo-1590736704728-f4730bb3c3af?w=500", description: "Durable kitchen essential." },
+            { id: 29, name: "Cotton Headband", category: "clothing", price: 5.00, image: "https://images.unsplash.com/photo-1520006403909-838d6b929222?w=500", description: "Keeps hair back during skincare." },
+            { id: 30, name: "Simple Tee", category: "clothing", price: 15.00, image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500", description: "100% organic white cotton." },
+            { id: 31, name: "Fingerless Gloves", category: "clothing", price: 10.00, image: "https://images.unsplash.com/photo-1516762689617-e1cffcef479d?w=500", description: "Soft alpaca wool blend." },
+            { id: 32, name: "Wrist Lanyard", category: "clothing", price: 5.00, image: "https://images.unsplash.com/photo-1622560480605-d83c853bc5c3?w=500", description: "Hand-braided cotton cord." },
+            { id: 33, name: "Laundry Bag", category: "clothing", price: 10.00, image: "https://images.unsplash.com/photo-1517677208171-0bc6725a3e60?w=500", description: "Canvas bag for delicates." },
+            { id: 34, name: "Brimmed Hat", category: "clothing", price: 15.00, image: "https://images.unsplash.com/photo-1514327605112-b887c0e61c0a?w=500", description: "Packable straw sun hat." },
+            { id: 35, name: "Bandana Scarf", category: "clothing", price: 5.00, image: "https://images.unsplash.com/photo-1584030373081-f37b7bb4fa82?w=500", description: "Printed recycled polyester." },
+            { id: 36, name: "Wool Dryer Balls", category: "clothing", price: 10.00, image: "https://images.unsplash.com/photo-1597004255152-3269389c926c?w=500", description: "Set of 4 natural dryer balls." },
+            { id: 37, name: "Canvas Pouch", category: "clothing", price: 5.00, image: "https://images.unsplash.com/photo-1541667592996-75090f6d23df?w=500", description: "Small organizer for skincare." },
+            { id: 38, name: "Knitted Scarf", category: "clothing", price: 15.00, image: "https://images.unsplash.com/photo-1520903920243-00d872a2d1c9?w=500", description: "Soft acrylic winter wrap." },
+            { id: 39, name: "Slipper Socks", category: "clothing", price: 10.00, image: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=500", description: "Anti-slip grip bottom." },
+            { id: 40, name: "Fabric Napkins", category: "clothing", price: 15.00, image: "https://images.unsplash.com/photo-1610348725531-843dff563e2c?w=500", description: "Set of 4 linen dinner napkins." }
+        ];
+
+        function formatPrice(usdPrice) {
+            const config = currencies[currentCurrency];
+            const converted = usdPrice * config.rate;
+            const decimals = (currentCurrency === 'NGN') ? 0 : 2;
+            return `${config.symbol}${converted.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
+        }
+
+        function changeCurrency(newCurrency) {
+            currentCurrency = newCurrency;
+            showToast(`Currency updated to ${newCurrency}`);
+            filterProducts(currentFilter);
+            updateCartUI();
+        }
+
+        function renderProducts(items) {
+            const grid = document.getElementById('product-grid');
+            const countEl = document.getElementById('results-count');
+            grid.innerHTML = '';
+            countEl.innerText = `Displaying ${items.length} items`;
+            
+            items.forEach((p, idx) => {
+                const card = document.createElement('div');
+                card.className = 'product-card group relative p-4 animate-fade-in';
+                card.style.animationDelay = `${idx * 0.05}s`;
+                card.innerHTML = `
+                    <div class="aspect-square overflow-hidden bg-white mb-6 cursor-pointer" onclick="openQuickView(${p.id})">
+                        <img src="${p.image}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="${p.name}">
+                        <div class="absolute inset-0 bg-swazie-dark/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <span class="bg-white text-swazie-dark px-6 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest">Quick View</span>
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-[10px] uppercase tracking-widest text-swazie-sage font-bold">${p.category === 'cosmetic' ? 'Skincare' : 'Wardrobe'}</p>
+                        <h3 class="font-serif text-lg">${p.name}</h3>
+                        <p class="font-medium text-swazie-gold">${formatPrice(p.price)}</p>
+                        <button onclick="addToCart(${p.id})" class="mt-2 text-[10px] uppercase tracking-[0.2em] font-bold hover:text-swazie-sage transition-colors">Add +</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function openQuickView(id) {
+            const item = products.find(p => p.id === id);
+            if (!item) return;
+            activeQVItem = item;
+            qvQty = 1;
+            document.getElementById('qv-image').src = item.image;
+            document.getElementById('qv-category').innerText = item.category === 'cosmetic' ? 'Botanical Skincare' : 'Sustainably Made';
+            document.getElementById('qv-name').innerText = item.name;
+            document.getElementById('qv-price').innerText = formatPrice(item.price);
+            document.getElementById('qv-description').innerText = item.description;
+            document.getElementById('qv-quantity').innerText = qvQty;
+            document.getElementById('qv-add-btn').onclick = () => {
+                for(let i=0; i < qvQty; i++) addToCart(item.id, true);
+                closeQuickView();
+            };
+            document.getElementById('quick-view').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeQuickView() { document.getElementById('quick-view').classList.add('hidden'); }
+        function updateQVQuantity(delta) { qvQty = Math.max(1, qvQty + delta); document.getElementById('qv-quantity').innerText = qvQty; }
+
+        function filterProducts(category) {
+            currentFilter = category;
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.toggle('bg-swazie-dark', btn.innerText.toLowerCase() === category.toLowerCase() || (category === 'all' && btn.innerText === 'ALL'));
+                btn.classList.toggle('text-white', btn.innerText.toLowerCase() === category.toLowerCase() || (category === 'all' && btn.innerText === 'ALL'));
+            });
+            const filtered = category === 'all' ? products : products.filter(p => p.category === category);
+            renderProducts(filtered);
+        }
+
+        function handleSearch(query) {
+            const grid = document.getElementById('product-grid');
+            clearTimeout(window.searchTimeout);
+            grid.classList.add('searching');
+            window.searchTimeout = setTimeout(() => {
+                grid.classList.remove('searching');
+                const lowerQuery = query.toLowerCase();
+                const found = products.filter(p => p.name.toLowerCase().includes(lowerQuery) || p.category.toLowerCase().includes(lowerQuery));
+                renderProducts(found);
+            }, 300);
+        }
+
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            const overlay = document.getElementById('overlay');
+            const isOpen = !sidebar.classList.contains('translate-x-full');
+            sidebar.classList.toggle('translate-x-full', isOpen);
+            overlay.classList.toggle('hidden', isOpen);
+            if (!isOpen) setTimeout(() => overlay.style.opacity = '1', 10);
+            else overlay.style.opacity = '0';
+        }
+
+        function toggleSidebar() {
+            const menu = document.getElementById('side-menu');
+            const overlay = document.getElementById('overlay');
+            const isOpen = menu.classList.contains('translate-x-0');
+            menu.classList.toggle('translate-x-0', !isOpen);
+            menu.classList.toggle('-translate-x-full', isOpen);
+            overlay.classList.toggle('hidden', isOpen);
+            if (!isOpen) setTimeout(() => overlay.style.opacity = '1', 10);
+            else overlay.style.opacity = '0';
+        }
+
+        function closeAll() {
+            document.getElementById('cart-sidebar').classList.add('translate-x-full');
+            document.getElementById('side-menu').classList.add('-translate-x-full');
+            closeQuickView();
+            const overlay = document.getElementById('overlay');
+            overlay.style.opacity = '0';
+            setTimeout(() => overlay.classList.add('hidden'), 500);
+        }
+
+        function addToCart(id, silent = false) {
+            const item = products.find(p => p.id === id);
+            cart.push(item);
+            updateCartUI();
+            if (!silent) showToast(`${item.name} added.`);
+        }
+
+        function updateCartUI() {
+            const countEl = document.getElementById('cart-count');
+            const totalEl = document.getElementById('cart-total');
+            const container = document.getElementById('cart-items');
+            countEl.innerText = cart.length;
+            const totalUSD = cart.reduce((acc, curr) => acc + curr.price, 0);
+            totalEl.innerText = formatPrice(totalUSD);
+            if (cart.length === 0) {
+                container.innerHTML = '<div class="text-center py-20 font-light italic text-swazie-sage">Your bag is empty.</div>';
+            } else {
+                container.innerHTML = cart.map((item, idx) => `
+                    <div class="flex gap-4 items-center">
+                        <div class="w-16 h-16 bg-swazie-cream overflow-hidden rounded"><img src="${item.image}" class="w-full h-full object-cover"></div>
+                        <div class="flex-1">
+                            <h4 class="font-serif text-sm">${item.name}</h4>
+                            <p class="text-xs font-bold">${formatPrice(item.price)}</p>
+                            <button onclick="removeFromCart(${idx})" class="text-[10px] text-red-400 mt-1 uppercase">Remove</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function removeFromCart(index) { cart.splice(index, 1); updateCartUI(); }
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = msg;
+            toast.classList.remove('translate-y-32');
+            setTimeout(() => toast.classList.add('translate-y-32'), 3000);
+        }
+        function handleCheckout() { if (cart.length > 0) alert(`Proceeding to checkout for ${formatPrice(cart.reduce((a,c)=>a+c.price,0))}`); }
+
+        window.onload = () => filterProducts('all');
+    </script>
+</body>
+</html>
